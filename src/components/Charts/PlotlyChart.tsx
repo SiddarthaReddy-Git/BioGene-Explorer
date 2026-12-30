@@ -1,5 +1,14 @@
 import { useEffect, useRef } from 'react';
-import Plotly from 'plotly.js-dist-min';
+
+type PlotlyModule = typeof import('plotly.js-dist-min').default;
+
+let plotlyPromise: Promise<PlotlyModule> | null = null;
+function loadPlotly(): Promise<PlotlyModule> {
+  if (!plotlyPromise) {
+    plotlyPromise = import('plotly.js-dist-min').then((mod) => mod.default ?? (mod as unknown as PlotlyModule));
+  }
+  return plotlyPromise;
+}
 
 interface PlotlyClickPoint {
   pointIndex?: number;
@@ -68,35 +77,48 @@ export function PlotlyChart({
     };
 
     let active = true;
-    Plotly.newPlot(el, data, mergedLayout, config).then((plotEl) => {
-      if (!active) return;
-      plotEl.on('plotly_click', (evt: unknown) => {
-        const typed = evt as { points?: PlotlyClickPoint[] };
-        if (typed?.points && typed.points.length > 0 && clickHandlerRef.current) {
-          clickHandlerRef.current(typed.points[0]);
+    let plotlyInstance: PlotlyModule | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+
+    loadPlotly().then((Plotly) => {
+      if (!active || !containerRef.current) return;
+      plotlyInstance = Plotly;
+      Plotly.newPlot(el, data, mergedLayout, config).then((plotEl) => {
+        if (!active) return;
+        plotEl.on('plotly_click', (evt: unknown) => {
+          const typed = evt as { points?: PlotlyClickPoint[] };
+          if (typed?.points && typed.points.length > 0 && clickHandlerRef.current) {
+            clickHandlerRef.current(typed.points[0]);
+          }
+        });
+      });
+
+      resizeObserver = new ResizeObserver(() => {
+        if (containerRef.current && plotlyInstance) {
+          try {
+            plotlyInstance.Plots.resize(containerRef.current);
+          } catch {
+            // ignore unmounted resize
+          }
         }
       });
+      resizeObserver.observe(el);
     });
-
-    const resizeObserver = new ResizeObserver(() => {
-      if (containerRef.current) {
-        try {
-          Plotly.Plots.resize(containerRef.current);
-        } catch {
-          // ignore unmounted resize
-        }
-      }
-    });
-    resizeObserver.observe(el);
 
     return () => {
       active = false;
-      resizeObserver.disconnect();
-      if (el) {
-        Plotly.purge(el);
+      resizeObserver?.disconnect();
+      if (el && plotlyInstance) {
+        plotlyInstance.purge(el);
       }
     };
   }, [data, layout, height]);
 
-  return <div ref={containerRef} className={`w-full overflow-hidden ${className}`} />;
+  return (
+    <div
+      ref={containerRef}
+      style={{ minHeight: `${height}px` }}
+      className={`w-full overflow-hidden ${className}`}
+    />
+  );
 }

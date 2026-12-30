@@ -47,6 +47,12 @@ async function proxyToPythonIfConfigured(
 export function createApiApp(): express.Express {
   const app = express();
   app.use(express.json());
+  app.use('/api', (req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/ncbi/') && req.path !== '/health') {
+      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+    }
+    next();
+  });
 
   app.get('/api/health', async (req, res) => {
     if (await proxyToPythonIfConfigured(req, res)) return;

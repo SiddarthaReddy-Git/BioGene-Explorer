@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
 import {
   Activity,
   ArrowRight,
@@ -50,12 +49,7 @@ export function HomePage({ onNavigate, onExploreDisease }: HomePageProps) {
       {/* Liquid Glass Hero */}
       <section className="liquid-glass relative overflow-hidden rounded-3xl px-6 py-10 sm:px-10 sm:py-12">
         <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7"
-          >
+          <div className="hero-lift lg:col-span-7">
             <div className="text-xs font-semibold tracking-wide text-violet-700">
               Computational Biology · Disease–Gene Network Analysis
             </div>
@@ -92,15 +86,10 @@ export function HomePage({ onNavigate, onExploreDisease }: HomePageProps) {
                 Live Dashboard
               </button>
             </div>
-          </motion.div>
+          </div>
 
           {/* Iridescent Aqua-Lavender Snapshot Panel */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.36, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-            className="liquid-glass-aqua rounded-3xl p-6 lg:col-span-5"
-          >
+          <div className="liquid-glass-aqua hero-lift-delayed rounded-3xl p-6 lg:col-span-5">
             <div className="flex items-center justify-between border-b border-slate-900/10 pb-3">
               <span className="text-xs font-bold text-slate-900">Live Dataset Overview</span>
               <span className="font-mono text-[11px] font-semibold text-teal-800">
@@ -139,24 +128,32 @@ export function HomePage({ onNavigate, onExploreDisease }: HomePageProps) {
               <div className="text-xs font-semibold text-slate-800">
                 Jump directly into a disease network:
               </div>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {analysis?.disease_breakdown.map((d) => (
-                  <button
-                    key={d.disease_id}
-                    type="button"
-                    onClick={() => onExploreDisease(d.disease_id)}
-                    className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
-                      DISEASE_ACCENTS[d.disease_id] ||
-                      'border-white/80 bg-white/75 text-slate-800 hover:bg-white'
-                    }`}
-                  >
-                    <Plus className="h-3 w-3" />
-                    {d.disease_name}
-                  </button>
-                ))}
+              <div className="mt-2.5 flex min-h-[60px] flex-wrap content-start gap-2">
+                {analysis
+                  ? analysis.disease_breakdown.map((d) => (
+                      <button
+                        key={d.disease_id}
+                        type="button"
+                        onClick={() => onExploreDisease(d.disease_id)}
+                        className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                          DISEASE_ACCENTS[d.disease_id] ||
+                          'border-white/80 bg-white/75 text-slate-800 hover:bg-white'
+                        }`}
+                      >
+                        <Plus className="h-3 w-3" />
+                        {d.disease_name}
+                      </button>
+                    ))
+                  : [1, 2, 3, 4, 5].map((n) => (
+                      <span
+                        key={n}
+                        aria-hidden="true"
+                        className="h-[26px] w-28 rounded-full bg-white/45"
+                      />
+                    ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 

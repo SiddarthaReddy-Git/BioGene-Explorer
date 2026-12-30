@@ -1,14 +1,30 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
+import { LoadingPanel } from './components/Common/States';
 import { AppShell } from './components/Layout/AppShell';
-import { AboutPage } from './pages/AboutPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { DatasetExplorerPage } from './pages/DatasetExplorerPage';
-import { DiseaseExplorerPage } from './pages/DiseaseExplorerPage';
-import { GeneDetailsPage } from './pages/GeneDetailsPage';
 import { HomePage } from './pages/HomePage';
-import { NetworkAnalysisPage } from './pages/NetworkAnalysisPage';
-import { NetworkVisualizationPage } from './pages/NetworkVisualizationPage';
 import type { PageId } from './types/bio';
+
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })),
+);
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+);
+const DatasetExplorerPage = lazy(() =>
+  import('./pages/DatasetExplorerPage').then((m) => ({ default: m.DatasetExplorerPage })),
+);
+const DiseaseExplorerPage = lazy(() =>
+  import('./pages/DiseaseExplorerPage').then((m) => ({ default: m.DiseaseExplorerPage })),
+);
+const GeneDetailsPage = lazy(() =>
+  import('./pages/GeneDetailsPage').then((m) => ({ default: m.GeneDetailsPage })),
+);
+const NetworkAnalysisPage = lazy(() =>
+  import('./pages/NetworkAnalysisPage').then((m) => ({ default: m.NetworkAnalysisPage })),
+);
+const NetworkVisualizationPage = lazy(() =>
+  import('./pages/NetworkVisualizationPage').then((m) => ({ default: m.NetworkVisualizationPage })),
+);
 
 export default function App() {
   const [activePage, setActivePage] = useState<PageId>('home');
@@ -42,43 +58,46 @@ export default function App() {
       onPrimaryAction={handlePrimaryAction}
       primaryActionLabel={primaryActionLabel}
     >
-      {activePage === 'home' && (
+      {activePage === 'home' ? (
         <HomePage
           onNavigate={setActivePage}
           onExploreDisease={handleGenerateNetwork}
         />
+      ) : (
+        <Suspense fallback={<LoadingPanel label="Loading view..." />}>
+          {activePage === 'dashboard' && (
+            <DashboardPage onOpenGene={handleOpenGene} onNavigate={setActivePage} />
+          )}
+          {activePage === 'diseases' && (
+            <DiseaseExplorerPage
+              selectedDiseaseId={selectedDiseaseId}
+              onSelectDiseaseId={setSelectedDiseaseId}
+              onGenerateNetwork={handleGenerateNetwork}
+              onOpenGene={handleOpenGene}
+            />
+          )}
+          {activePage === 'network' && (
+            <NetworkVisualizationPage
+              initialDiseaseId={selectedDiseaseId}
+              onOpenGene={handleOpenGene}
+            />
+          )}
+          {activePage === 'gene-details' && (
+            <GeneDetailsPage
+              selectedGeneId={selectedGeneId}
+              onSelectGeneId={setSelectedGeneId}
+              onExploreDiseaseNetwork={handleGenerateNetwork}
+            />
+          )}
+          {activePage === 'analysis' && (
+            <NetworkAnalysisPage onOpenGene={handleOpenGene} />
+          )}
+          {activePage === 'dataset' && (
+            <DatasetExplorerPage onOpenGene={handleOpenGene} />
+          )}
+          {activePage === 'about' && <AboutPage />}
+        </Suspense>
       )}
-      {activePage === 'dashboard' && (
-        <DashboardPage onOpenGene={handleOpenGene} onNavigate={setActivePage} />
-      )}
-      {activePage === 'diseases' && (
-        <DiseaseExplorerPage
-          selectedDiseaseId={selectedDiseaseId}
-          onSelectDiseaseId={setSelectedDiseaseId}
-          onGenerateNetwork={handleGenerateNetwork}
-          onOpenGene={handleOpenGene}
-        />
-      )}
-      {activePage === 'network' && (
-        <NetworkVisualizationPage
-          initialDiseaseId={selectedDiseaseId}
-          onOpenGene={handleOpenGene}
-        />
-      )}
-      {activePage === 'gene-details' && (
-        <GeneDetailsPage
-          selectedGeneId={selectedGeneId}
-          onSelectGeneId={setSelectedGeneId}
-          onExploreDiseaseNetwork={handleGenerateNetwork}
-        />
-      )}
-      {activePage === 'analysis' && (
-        <NetworkAnalysisPage onOpenGene={handleOpenGene} />
-      )}
-      {activePage === 'dataset' && (
-        <DatasetExplorerPage onOpenGene={handleOpenGene} />
-      )}
-      {activePage === 'about' && <AboutPage />}
     </AppShell>
   );
 }

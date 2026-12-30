@@ -28,6 +28,12 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      minify: 'esbuild' as const,
+      cssMinify: true,
+      assetsInlineLimit: 4096,
+      target: 'es2020',
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

@@ -196,3 +196,27 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(109, 93, 251, 0.55);
 }
+
+@keyframes heroLift {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.hero-lift {
+  animation: heroLift 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-lift-delayed {
+  animation: heroLift 0.34s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-lift,
+  .hero-lift-delayed {
+    animation: none;
+  }
+}

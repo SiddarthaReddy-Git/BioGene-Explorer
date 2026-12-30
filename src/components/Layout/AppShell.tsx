@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   Activity,
   BookOpen,
@@ -15,6 +15,11 @@ import {
   X,
 } from 'lucide-react';
 import type { PageId } from '../../types/bio';
+import bgBioLattice from '../../assets/images/bg_bio_lattice_1794923799965.webp';
+import bgCellularMicroscopy from '../../assets/images/bg_cellular_microscopy_1794923798069.webp';
+import bgChromatinCrystal from '../../assets/images/bg_chromatin_crystal_1794923799623.webp';
+import bgDnaHelix from '../../assets/images/bg_dna_helix_1794923796714.webp';
+import bgNetworkConstellation from '../../assets/images/bg_network_constellation_1794923797454.webp';
 
 interface NavItem {
   id: PageId;
@@ -53,50 +58,46 @@ interface BackdropConfig {
 
 const PAGE_BACKGROUNDS: Record<PageId, BackdropConfig> = {
   home: {
-    src: '/src/assets/images/bg_dna_helix_1794923796714.jpg',
+    src: bgDnaHelix,
     veilClass: 'from-sky-100/15 via-white/10 to-indigo-100/20',
     transformClass: 'object-center scale-100',
   },
   dashboard: {
-    src: '/src/assets/images/bg_bio_lattice_1794923799965.jpg',
+    src: bgBioLattice,
     veilClass: 'from-cyan-50/20 via-white/15 to-violet-100/20',
     transformClass: 'object-center scale-100',
   },
   diseases: {
-    src: '/src/assets/images/bg_cellular_microscopy_1794923798069.jpg',
+    src: bgCellularMicroscopy,
     veilClass: 'from-teal-50/15 via-white/15 to-pink-100/20',
     transformClass: 'object-center scale-100',
   },
   network: {
-    src: '/src/assets/images/bg_network_constellation_1794923797454.jpg',
+    src: bgNetworkConstellation,
     veilClass: 'from-sky-50/18 via-white/12 to-indigo-100/20',
     transformClass: 'object-center scale-100',
   },
   'gene-details': {
-    src: '/src/assets/images/bg_chromatin_crystal_1794923799623.jpg',
+    src: bgChromatinCrystal,
     veilClass: 'from-sky-50/15 via-white/12 to-purple-100/18',
     transformClass: 'object-center scale-100',
   },
   analysis: {
-    src: '/src/assets/images/bg_network_constellation_1794923797454.jpg',
+    src: bgNetworkConstellation,
     veilClass: 'from-violet-100/22 via-white/15 to-cyan-100/20',
     transformClass: 'object-right-top scale-105',
   },
   dataset: {
-    src: '/src/assets/images/bg_bio_lattice_1794923799965.jpg',
+    src: bgBioLattice,
     veilClass: 'from-amber-50/15 via-white/15 to-sky-100/22',
     transformClass: 'object-bottom scale-105',
   },
   about: {
-    src: '/src/assets/images/bg_chromatin_crystal_1794923799623.jpg',
+    src: bgChromatinCrystal,
     veilClass: 'from-indigo-50/18 via-white/15 to-teal-100/20',
     transformClass: 'object-bottom scale-105',
   },
 };
-
-const UNIQUE_BACKGROUNDS = Array.from(
-  new Set(Object.values(PAGE_BACKGROUNDS).map((b) => b.src)),
-);
 
 interface AppShellProps {
   activePage: PageId;
@@ -115,13 +116,19 @@ export function AppShell({
 }: AppShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [loadedBgSrcs, setLoadedBgSrcs] = useState<string[]>([PAGE_BACKGROUNDS[activePage].src]);
+
+  const activeBg = PAGE_BACKGROUNDS[activePage];
+  useEffect(() => {
+    setLoadedBgSrcs((prev) => (prev.includes(activeBg.src) ? prev : [...prev, activeBg.src]));
+  }, [activeBg.src]);
 
   const handleNavClick = (page: PageId) => {
+    const nextSrc = PAGE_BACKGROUNDS[page].src;
+    setLoadedBgSrcs((prev) => (prev.includes(nextSrc) ? prev : [...prev, nextSrc]));
     onNavigate(page);
     setMobileOpen(false);
   };
-
-  const activeBg = PAGE_BACKGROUNDS[activePage];
 
   return (
     <div className="relative flex min-h-screen text-slate-900">
@@ -130,13 +137,17 @@ export function AppShell({
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-gradient-to-br from-sky-100 via-indigo-50 to-cyan-100"
       >
-        {UNIQUE_BACKGROUNDS.map((src) => {
+        {loadedBgSrcs.map((src) => {
           const isCurrent = activeBg.src === src;
           return (
             <img
               key={src}
               src={src}
               alt=""
+              width={1376}
+              height={768}
+              decoding="async"
+              fetchPriority={isCurrent ? 'high' : 'low'}
               referrerPolicy="no-referrer"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).style.display = 'none';

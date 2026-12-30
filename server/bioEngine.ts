@@ -140,6 +140,7 @@ export class BioGraphEngine {
   public readonly associations: DiseaseGeneAssociation[];
   public readonly interactions: GeneGeneInteraction[];
   public readonly ncbiGenes: Record<string, NcbiGeneRecord>;
+  private readonly analysisCache = new Map<string, ReturnType<BioGraphEngine['computeAnalysis']>>();
 
   constructor(dataDir: string) {
     const assocRaw = readCsvObjects(path.join(dataDir, 'disease_gene_associations.csv'));
@@ -313,6 +314,15 @@ export class BioGraphEngine {
   }
 
   public analyze(diseaseId?: string, edgeMode: EdgeMode = 'all', minDegree = 0) {
+    const cacheKey = `${diseaseId && diseaseId !== 'ALL' ? diseaseId : 'ALL'}|${edgeMode}|${minDegree}`;
+    const cached = this.analysisCache.get(cacheKey);
+    if (cached) return cached;
+    const computed = this.computeAnalysis(diseaseId, edgeMode, minDegree);
+    this.analysisCache.set(cacheKey, computed);
+    return computed;
+  }
+
+  private computeAnalysis(diseaseId?: string, edgeMode: EdgeMode = 'all', minDegree = 0) {
     const { nodes, edges, adj } = this.buildSubgraph(diseaseId, edgeMode, minDegree);
     const n = nodes.length;
     const m = edges.length;
